@@ -11,6 +11,7 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 private:
+    void zeigePlatzhalter(const QString &text);
     Ui::MainWindow *ui;
 };
 #endif // MAINWINDOW_H
