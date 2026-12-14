@@ -1,6 +1,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QMenuBar>
+#include <QMenu>
+#include <QStringList>
 #include <QStatusBar>
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -14,6 +16,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     auto *abschluss = lege->addAction(tr("Legemessung abschließen"));
     for (QAction *action : {stamm, liste, start, erfassen, abschluss})
         connect(action, &QAction::triggered, this, [this, action]() { zeigePlatzhalter(action->text()); });
+    const QStringList erweiterungen = {tr("Fütterung"), tr("Zucht"), tr("Krankheiten"),
+        tr("Medikamentengabe"), tr("Pflege"), tr("Tierarzt"), tr("Sonstiges")};
+    for (const QString &titel : erweiterungen) {
+        QMenu *menu = menuBar()->addMenu(titel);
+        menu->setEnabled(false);
+    }
     statusBar()->showMessage(tr("Bereit"));
 }
 MainWindow::~MainWindow() { delete ui; }
