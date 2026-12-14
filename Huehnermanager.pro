@@ -1,7 +1,27 @@
 QT += core gui widgets sql printsupport
+
 CONFIG += c++17
 
-SOURCES += database.cpp main.cpp
-HEADERS += database.h
-FORMS += formsplash.ui mainwindow.ui
+# Umlaute in Quelltexten korrekt (UTF-8) bei Visual Studio / MSVC
+win32-msvc: QMAKE_CXXFLAGS += /utf-8
+
+SOURCES += \
+    database.cpp \
+    formsplash.cpp \
+    main.cpp \
+    mainwindow.cpp
+
+HEADERS += \
+    database.h \
+    formsplash.h \
+    mainwindow.h
+
+FORMS += \
+    formsplash.ui \
+    mainwindow.ui
+
 RESOURCES += resources.qrc
+
+# --- Folgende Dateien kommen in späteren Schritten dazu ---
+#   mainwindow, stammdatenwidget, huhndialog, legeleistungdialog, bestandsliste
+# TRANSLATIONS += translations/huehnermanager_en.ts
