@@ -9,16 +9,16 @@ SOURCES += \
     database.cpp \
     formsplash.cpp \
     main.cpp \
-    widget.cpp
+    mainwindow.cpp
 
 HEADERS += \
     database.h \
     formsplash.h \
-    widget.h
+    mainwindow.h
 
 FORMS += \
     formsplash.ui \
-    widget.ui
+    mainwindow.ui
 
 RESOURCES += resources.qrc
 
