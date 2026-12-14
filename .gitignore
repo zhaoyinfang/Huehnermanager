@@ -1,0 +1,16 @@
+# Qt Creator: persönliche Einstellungen (enthalten absolute Pfade)
+*.pro.user
+*.pro.user.*
+*.user
+
+# Build-Ordner
+build/
+build-*/
+
+# Erzeugte Dateien
+*.o
+moc_*
+ui_*.h
+qrc_*.cpp
+Makefile
+.qmake.stash
