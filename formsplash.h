@@ -10,6 +10,8 @@ class FormSplash : public QWidget
 public:
     explicit FormSplash(QWidget *parent = nullptr);
     ~FormSplash();
+signals:
+    void fertig();
 private:
     Ui::FormSplash *ui;
 };
