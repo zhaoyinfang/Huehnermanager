@@ -1,12 +1,12 @@
 #include "formsplash.h"
+#include "mainwindow.h"
 #include <QApplication>
-#include <QWidget>
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
-    QWidget mainWindow;
+    MainWindow window;
     FormSplash splash;
-    QObject::connect(&splash, &FormSplash::fertig, &mainWindow, [&]() { mainWindow.show(); splash.close(); });
+    QObject::connect(&splash, &FormSplash::fertig, &window, [&]() { window.show(); splash.close(); });
     splash.show();
     return app.exec();
 }
