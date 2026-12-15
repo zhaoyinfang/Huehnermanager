@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 #include "bestandsliste.h"
 #include "database.h"
+#include "legeerfassendialog.h"
 
 #include <QAction>
 #include <QDate>
@@ -222,5 +223,9 @@ void MainWindow::onLegemessungStarten()
                              tr("Die neue Legemessung wurde gestartet."));
 }
 
-void MainWindow::onLegeleistungErfassen()    { zeigePlatzhalter(tr("Legeleistung erfassen"), 11); }
+void MainWindow::onLegeleistungErfassen()
+{
+    LegeErfassenDialog dialog(this);
+    dialog.exec();
+}
 void MainWindow::onLegemessungAbschliessen() { zeigePlatzhalter(tr("Legemessung abschließen"), 12); }

@@ -9,6 +9,7 @@ SOURCES += \
     bestandsliste.cpp \
     database.cpp \
     formsplash.cpp \
+    legeerfassendialog.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -19,10 +20,12 @@ HEADERS += \
     formsplash.h \
     huhn.h \
     legedaten.h \
+    legeerfassendialog.h \
     mainwindow.h
 
 FORMS += \
     formsplash.ui \
+    legeleistungdialog.ui \
     mainwindow.ui
 
 RESOURCES += resources.qrc
