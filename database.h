@@ -5,6 +5,7 @@
 #include <QString>
 
 #include "huhn.h"
+#include "legedaten.h"
 
 /**
  * Zentrale Datenbankklasse (Microsoft SQL Server über ODBC).
@@ -23,6 +24,9 @@ public:
 
     /// Verbindung schließen
     void schliessen();
+
+    /// Speichert eine Legebeobachtung mit parametrisierter SQL-Abfrage.
+    bool legeDatenSpeichern(const Legedaten &daten, QString *fehler = nullptr);
 
     /// Löscht alle Legemessdaten (delete from legedaten), um eine neue Messung zu starten.
     /// Bei Fehler: false und Text in *fehler.

@@ -1,10 +1,12 @@
 #include "database.h"
 #include "dbconfig.h"
+#include "legedaten.h"
 
 #include <QDebug>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QVariant>
 #include <QStringList>
 
 Database::Database() {}
@@ -82,6 +84,31 @@ QList<Huhn> Database::alleHuehner() const
         liste.append(h);
     }
     return liste;
+}
+
+
+bool Database::legeDatenSpeichern(const Legedaten &daten, QString *fehler)
+{
+    QSqlQuery q;
+    q.prepare(QStringLiteral(
+        "INSERT INTO legedaten (lm_datum, lm_ring_nr, lm_markierungs_farbe, lm_anzahl, lm_gewicht) "
+        "VALUES (:datum, :ringNr, :farbe, :anzahl, :gewicht)"));
+    q.bindValue(QStringLiteral(":datum"), daten.datum);
+    q.bindValue(QStringLiteral(":ringNr"), daten.ringNr);
+    if (daten.markierungsFarbe.isEmpty())
+        q.bindValue(QStringLiteral(":farbe"), QVariant());
+    else
+        q.bindValue(QStringLiteral(":farbe"), daten.markierungsFarbe);
+    q.bindValue(QStringLiteral(":anzahl"), daten.anzahl);
+    q.bindValue(QStringLiteral(":gewicht"), daten.gesamtGewicht);
+
+    if (!q.exec()) {
+        qDebug() << "legeDatenSpeichern fehlgeschlagen:" << q.lastError().text();
+        if (fehler)
+            *fehler = q.lastError().text();
+        return false;
+    }
+    return true;
 }
 
 bool Database::legedatenLeeren(QString *fehler)

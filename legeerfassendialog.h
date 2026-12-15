@@ -1,22 +1,26 @@
-#ifndef LEGEERFASSENDIALOG_H
-#define LEGEERFASSENDIALOG_H
+#ifndef LEGEEERFASSENDIALOG_H
+#define LEGEEERFASSENDIALOG_H
 
 #include <QDialog>
 
-namespace Ui {
-class LegeErfassenDialog;
-}
+namespace Ui { class LegeErfassenDialog; }
+class Database;
 
+/** Dialog zur Eingabe einer einzelnen Legebeobachtung. */
 class LegeErfassenDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit LegeErfassenDialog(QWidget *parent = nullptr);
-    ~LegeErfassenDialog();
+    explicit LegeErfassenDialog(Database *db, QWidget *parent = nullptr);
+    ~LegeErfassenDialog() override;
+
+private slots:
+    void validiereEtSpeichere();
 
 private:
-    Ui::LegeErfassenDialog *ui;
+    Database *m_db = nullptr;
+    Ui::LegeErfassenDialog *ui = nullptr;
 };
 
-#endif
+#endif // LEGEEERFASSENDIALOG_H

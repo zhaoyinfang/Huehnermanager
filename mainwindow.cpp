@@ -225,7 +225,7 @@ void MainWindow::onLegemessungStarten()
 
 void MainWindow::onLegeleistungErfassen()
 {
-    LegeErfassenDialog dialog(this);
+    LegeErfassenDialog dialog(m_db, this);
     dialog.exec();
 }
 void MainWindow::onLegemessungAbschliessen() { zeigePlatzhalter(tr("Legemessung abschließen"), 12); }
