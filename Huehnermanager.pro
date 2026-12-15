@@ -6,12 +6,14 @@ CONFIG += c++17
 win32-msvc: QMAKE_CXXFLAGS += /utf-8
 
 SOURCES += \
+    bestandsliste.cpp \
     database.cpp \
     formsplash.cpp \
     main.cpp \
     mainwindow.cpp
 
 HEADERS += \
+    bestandsliste.h \
     database.h \
     dbconfig.h \
     formsplash.h \
