@@ -200,6 +200,27 @@ void MainWindow::onBestandslisteDrucken()
     }
 }
 
-void MainWindow::onLegemessungStarten()      { zeigePlatzhalter(tr("Legemessung starten"), 10); }
+void MainWindow::onLegemessungStarten()
+{
+    // Sicherheitsabfrage: das Löschen kann nicht rückgängig gemacht werden
+    const auto antwort = QMessageBox::question(
+        this, tr("Legemessung starten"),
+        tr("Alle bisherigen Legemessdaten werden gelöscht.\n"
+           "Möchten Sie eine neue Messung starten?"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (antwort != QMessageBox::Yes)
+        return;
+
+    QString fehler;
+    if (!m_db->legedatenLeeren(&fehler)) {
+        QMessageBox::critical(this, tr("Legemessung starten"),
+                              tr("Die Legedaten konnten nicht gelöscht werden:\n%1").arg(fehler));
+        return;
+    }
+
+    QMessageBox::information(this, tr("Legemessung starten"),
+                             tr("Die neue Legemessung wurde gestartet."));
+}
+
 void MainWindow::onLegeleistungErfassen()    { zeigePlatzhalter(tr("Legeleistung erfassen"), 11); }
 void MainWindow::onLegemessungAbschliessen() { zeigePlatzhalter(tr("Legemessung abschließen"), 12); }

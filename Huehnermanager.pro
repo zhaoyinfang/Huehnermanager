@@ -26,6 +26,5 @@ FORMS += \
 
 RESOURCES += resources.qrc
 
-# --- Folgende Dateien kommen in späteren Schritten dazu ---
-#   mainwindow, stammdatenwidget, huhndialog, legeleistungdialog, bestandsliste
+
 # TRANSLATIONS += translations/huehnermanager_en.ts

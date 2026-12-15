@@ -83,3 +83,15 @@ QList<Huhn> Database::alleHuehner() const
     }
     return liste;
 }
+
+bool Database::legedatenLeeren(QString *fehler)
+{
+    QSqlQuery q;   // nutzt die Standardverbindung
+    if (!q.exec(QStringLiteral("DELETE FROM legedaten"))) {
+        qDebug() << "legedatenLeeren fehlgeschlagen:" << q.lastError().text();
+        if (fehler)
+            *fehler = q.lastError().text();
+        return false;
+    }
+    return true;
+}

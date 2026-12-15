@@ -24,6 +24,10 @@ public:
     /// Verbindung schließen
     void schliessen();
 
+    /// Löscht alle Legemessdaten (delete from legedaten), um eine neue Messung zu starten.
+    /// Bei Fehler: false und Text in *fehler.
+    bool legedatenLeeren(QString *fehler = nullptr);
+
     /// Liefert alle Hühner (nur Stammdaten), sortiert nach Ringnummer
     QList<Huhn> alleHuehner() const;
 };
