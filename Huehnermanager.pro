@@ -14,6 +14,7 @@ SOURCES += \
 HEADERS += \
     database.h \
     formsplash.h \
+    huhn.h \
     mainwindow.h
 
 FORMS += \
