@@ -13,6 +13,7 @@ SOURCES += \
 
 HEADERS += \
     database.h \
+    dbconfig.h \
     formsplash.h \
     huhn.h \
     mainwindow.h
