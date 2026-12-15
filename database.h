@@ -1,7 +1,10 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
+#include <QList>
 #include <QString>
+
+#include "huhn.h"
 
 /**
  * Zentrale Datenbankklasse (Microsoft SQL Server über ODBC).
@@ -20,6 +23,9 @@ public:
 
     /// Verbindung schließen
     void schliessen();
+
+    /// Liefert alle Hühner (nur Stammdaten), sortiert nach Ringnummer
+    QList<Huhn> alleHuehner() const;
 };
 
 #endif // DATABASE_H

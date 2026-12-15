@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QSqlDatabase>
 #include <QSqlError>
+#include <QSqlQuery>
 #include <QStringList>
 
 Database::Database() {}
@@ -49,4 +50,36 @@ void Database::schliessen()
             db.close();
     }
     QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
+}
+
+QList<Huhn> Database::alleHuehner() const
+{
+    QList<Huhn> liste;
+
+    QSqlQuery q;   // nutzt die Standardverbindung
+    if (!q.exec(QStringLiteral(
+            "SELECT sd_ringnr, sd_name, sd_schlupfdatum, sd_rasse, sd_geschlecht, "
+            "sd_stamm, sd_federfarbe, sd_kammfarbe, sd_gewicht, "
+            "sd_vertraeglichkeit, sd_eierfarbe "
+            "FROM stammdaten ORDER BY sd_ringnr"))) {
+        qDebug() << "alleHuehner fehlgeschlagen:" << q.lastError().text();
+        return liste;
+    }
+
+    while (q.next()) {
+        Huhn h;
+        h.ringNr           = q.value(0).toString();
+        h.name             = q.value(1).toString();
+        h.schlupfdatum     = q.value(2).toDate();
+        h.rasse            = q.value(3).toString();
+        h.geschlecht       = q.value(4).toString();
+        h.stamm            = q.value(5).toString();
+        h.federfarbe       = q.value(6).toString();
+        h.kammfarbe        = q.value(7).toString();
+        h.gewicht          = q.value(8).toInt();
+        h.vertraeglichkeit = q.value(9).toString();
+        h.eierfarbe        = q.value(10).toString();
+        liste.append(h);
+    }
+    return liste;
 }
