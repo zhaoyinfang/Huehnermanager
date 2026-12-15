@@ -18,6 +18,7 @@ HEADERS += \
     dbconfig.h \
     formsplash.h \
     huhn.h \
+    legedaten.h \
     mainwindow.h
 
 FORMS += \
