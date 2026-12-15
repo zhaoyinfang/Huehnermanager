@@ -4,6 +4,7 @@
 #include <QList>
 #include <QMainWindow>
 
+class Database;
 class QAction;
 class QIcon;
 class QMenu;
@@ -27,7 +28,8 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    /// db: geöffnete Datenbank (muss länger leben als das Fenster)
+    explicit MainWindow(Database *db, QWidget *parent = nullptr);
     ~MainWindow();
 
     /// Fenster in der Bildschirmmitte positionieren
@@ -63,6 +65,7 @@ private:
     void zeigePlatzhalter(const QString &funktion, int schritt);
 
     Ui::MainWindow *ui;
+    Database *m_db = nullptr;            ///< Datenbankzugriff (gehört main.cpp)
 
     QMenu *m_menuHuehner = nullptr;      ///< Hühnerverwaltung
     QMenu *m_menuLege = nullptr;         ///< Legeleistung

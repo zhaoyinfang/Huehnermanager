@@ -1,12 +1,18 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "bestandsliste.h"
+#include "database.h"
 
 #include <QAction>
+#include <QDate>
 #include <QDebug>
+#include <QDesktopServices>
+#include <QFileDialog>
 #include <QGuiApplication>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMessageBox>
 #include <QFont>
 #include <QIcon>
 #include <QPainter>
@@ -16,10 +22,12 @@
 #include <QStringList>
 #include <QToolBar>
 #include <QToolButton>
+#include <QUrl>
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(Database *db, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
+    , m_db(db)
 {
     ui->setupUi(this);
 
@@ -161,7 +169,37 @@ void MainWindow::zeigePlatzhalter(const QString &funktion, int schritt)
 }
 
 void MainWindow::onStammdatenVerwalten()     { zeigePlatzhalter(tr("Stammdaten verwalten"), 8); }
-void MainWindow::onBestandslisteDrucken()    { zeigePlatzhalter(tr("Bestandsliste drucken"), 13); }
+
+// Bestandsliste für das Veterinäramt als PDF speichern
+void MainWindow::onBestandslisteDrucken()
+{
+    // 1. Daten aus der Datenbank holen
+    const QList<Huhn> huehner = m_db->alleHuehner();
+    if (huehner.isEmpty()) {
+        QMessageBox::information(this, tr("Bestandsliste"), tr("Es sind keine Hühner erfasst."));
+        return;
+    }
+
+    // 2. Speicherort wählen (Vorschlag: Bestandsliste_<Datum>.pdf)
+    QString pfad = QFileDialog::getSaveFileName(
+        this, tr("Bestandsliste speichern"),
+        QStringLiteral("Bestandsliste_%1.pdf").arg(QDate::currentDate().toString("yyyy-MM-dd")),
+        tr("PDF-Dateien (*.pdf)"));
+    if (pfad.isEmpty())
+        return;                                    // Abbruch durch den Benutzer
+    if (!pfad.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive))
+        pfad += QLatin1String(".pdf");
+
+    // 3. PDF erzeugen und öffnen
+    if (Bestandsliste::speichereAlsPdf(huehner, pfad)) {
+        statusBar()->showMessage(tr("Bestandsliste gespeichert: %1").arg(pfad), 5000);
+        QDesktopServices::openUrl(QUrl::fromLocalFile(pfad));
+    } else {
+        QMessageBox::warning(this, tr("Bestandsliste"),
+                             tr("Die PDF-Datei konnte nicht erstellt werden."));
+    }
+}
+
 void MainWindow::onLegemessungStarten()      { zeigePlatzhalter(tr("Legemessung starten"), 10); }
 void MainWindow::onLegeleistungErfassen()    { zeigePlatzhalter(tr("Legeleistung erfassen"), 11); }
 void MainWindow::onLegemessungAbschliessen() { zeigePlatzhalter(tr("Legemessung abschließen"), 12); }
