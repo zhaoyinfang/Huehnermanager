@@ -23,11 +23,11 @@ bool Database::oeffnen(QString *fehler)
     // Verbindungstext aus den Zugangsdaten in dbconfig.h zusammensetzen
     db.setDatabaseName(QStringLiteral("DRIVER={%1};SERVER=%2;DATABASE=%3;UID=%4;PWD=%5;"
                                       "TrustServerCertificate=yes;")
-                           .arg(QLatin1String(DbConfig::Treiber),
-                                QLatin1String(DbConfig::Server),
-                                QLatin1String(DbConfig::Datenbank),
-                                QLatin1String(DbConfig::Benutzer),
-                                QLatin1String(DbConfig::Passwort)));
+                           .arg(DbConfig::Treiber,
+                                DbConfig::Server,
+                                DbConfig::Datenbank,
+                                DbConfig::Benutzer,
+                                DbConfig::Passwort));
 
     if (!db.open()) {
         qDebug() << "Datenbank konnte nicht geöffnet werden:" << db.lastError().text();
