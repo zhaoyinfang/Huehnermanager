@@ -228,4 +228,34 @@ void MainWindow::onLegeleistungErfassen()
     LegeErfassenDialog dialog(m_db, this);
     dialog.exec();
 }
-void MainWindow::onLegemessungAbschliessen() { zeigePlatzhalter(tr("Legemessung abschließen"), 12); }
+
+void MainWindow::onLegemessungAbschliessen()
+{
+    const auto antwort = QMessageBox::question(
+        this,
+        tr("Legemessung abschließen"),
+        tr("Die Legedaten werden jetzt ausgewertet und in die "
+           "Stammdaten übertragen.\n"
+           "Vorhandene Werte für Legeleistung und Eiergewicht werden "
+           "überschrieben. Fortfahren?"));
+
+    if (antwort != QMessageBox::Yes)
+        return;
+
+    QString fehler;
+    Database db;
+    if (!db.oeffnen(&fehler)) {
+        QMessageBox::critical(this, tr("Datenbankfehler"), fehler);
+        return;
+    }
+
+    const bool ok = db.legemessungAbschliessen(&fehler);
+    db.schliessen();
+
+    if (ok) {
+        QMessageBox::information(this, tr("Legemessung abschließen"),
+                                 tr("Die Legemessung wurde erfolgreich ausgewertet."));
+    } else {
+        QMessageBox::critical(this, tr("Fehler bei der Auswertung"), fehler);
+    }
+}
