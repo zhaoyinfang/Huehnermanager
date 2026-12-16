@@ -32,6 +32,10 @@ public:
     /// Bei Fehler: false und Text in *fehler.
     bool legedatenLeeren(QString *fehler = nullptr);
 
+    /// Wertet die Legedaten statistisch aus und überträgt Legeleistung
+    /// und Durchschnittsgewicht in die Tabelle stammdaten.
+    bool legemessungAbschliessen(QString *fehler = nullptr);
+
     /// Liefert alle Hühner (nur Stammdaten), sortiert nach Ringnummer
     QList<Huhn> alleHuehner() const;
 };

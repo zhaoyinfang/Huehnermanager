@@ -122,3 +122,47 @@ bool Database::legedatenLeeren(QString *fehler)
     }
     return true;
 }
+
+bool Database::legemessungAbschliessen(QString *fehler)
+{
+    QSqlQuery query;
+
+    // 1. Messdaten kumulieren und in Zwischentabelle speichern
+    //    Legeleistung = Eier * 365 / Tage des Zählzeitraums
+    const QString sqlStatistik = QStringLiteral(
+        "SELECT lm_ring_nr AS ring_nr, "
+        "       SUM(lm_anzahl) * 365 / "
+        "         (SELECT DATEDIFF(day, MIN(lm_datum), MAX(lm_datum)) + 1 FROM legedaten) "
+        "         AS anzahl, "
+        "       SUM(lm_gewicht) / SUM(lm_anzahl) AS schnittgewicht "
+        "INTO legestatistik "
+        "FROM legedaten "
+        "GROUP BY lm_ring_nr");
+
+    if (!query.exec(sqlStatistik)) {
+        if (fehler)
+            *fehler = query.lastError().text();
+        return false;
+    }
+
+    // 2. Werte in die Stammdaten übernehmen
+    const QString sqlUpdate = QStringLiteral(
+        "UPDATE stammdaten "
+        "SET sd_legeleistung = (SELECT anzahl FROM legestatistik "
+        "                       WHERE sd_ringnr = ring_nr), "
+        "    sd_eiergewicht  = (SELECT schnittgewicht FROM legestatistik "
+        "                       WHERE sd_ringnr = ring_nr)");
+
+    const bool updateOk = query.exec(sqlUpdate);
+    if (!updateOk && fehler)
+        *fehler = query.lastError().text();
+
+    // 3. Zwischentabelle immer löschen, auch wenn das Update fehlschlug
+    if (!query.exec(QStringLiteral("DROP TABLE legestatistik"))) {
+        if (fehler && fehler->isEmpty())
+            *fehler = query.lastError().text();
+        return false;
+    }
+
+    return updateOk;
+}
