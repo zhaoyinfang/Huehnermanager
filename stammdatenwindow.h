@@ -3,7 +3,6 @@
 
 #include <QDialog>
 
-/** Minimales Fenster als erster Schritt für die Stammdatenverwaltung. */
 class StammdatenWindow : public QDialog
 {
     Q_OBJECT
