@@ -11,7 +11,8 @@ SOURCES += \
     formsplash.cpp \
     legeerfassendialog.cpp \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    stammdatenwindow.cpp
 
 HEADERS += \
     bestandsliste.h \
@@ -21,7 +22,8 @@ HEADERS += \
     huhn.h \
     legedaten.h \
     legeerfassendialog.h \
-    mainwindow.h
+    mainwindow.h \
+    stammdatenwindow.h
 
 FORMS += \
     formsplash.ui \

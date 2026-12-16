@@ -3,6 +3,7 @@
 #include "bestandsliste.h"
 #include "database.h"
 #include "legeerfassendialog.h"
+#include "stammdatenwindow.h"
 
 #include <QAction>
 #include <QDate>
@@ -169,7 +170,13 @@ void MainWindow::zeigePlatzhalter(const QString &funktion, int schritt)
         tr("%1 - wird in Schritt %2 umgesetzt").arg(funktion).arg(schritt), 5000);
 }
 
-void MainWindow::onStammdatenVerwalten()     { zeigePlatzhalter(tr("Stammdaten verwalten"), 8); }
+void MainWindow::onStammdatenVerwalten()
+{
+    auto *stammdatenFenster = new StammdatenWindow(this);
+    stammdatenFenster->setGeometry(this->frameGeometry());
+    stammdatenFenster->setAttribute(Qt::WA_DeleteOnClose);
+    stammdatenFenster->show();
+}
 
 // Bestandsliste für das Veterinäramt als PDF speichern
 void MainWindow::onBestandslisteDrucken()
