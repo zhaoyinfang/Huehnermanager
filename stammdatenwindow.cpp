@@ -179,5 +179,7 @@ void StammdatenWindow::zeigeAnpassung()
 
     HuhnAnpassungDialog dialog(this);
     dialog.setzeDaten(daten);
-    dialog.exec();
+    if (dialog.exec() == QDialog::Accepted) {
+        ladeStammdaten();
+    }
 }

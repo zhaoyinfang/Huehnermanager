@@ -1,6 +1,11 @@
 #include "huhnanpassungdialog.h"
 #include "ui_huhnanpassungdialog.h"
 
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QMessageBox>
+
 #include <QDate>
 
 HuhnAnpassungDialog::HuhnAnpassungDialog(QWidget *parent)
@@ -9,8 +14,11 @@ HuhnAnpassungDialog::HuhnAnpassungDialog(QWidget *parent)
 {
     ui->setupUi(this);
 
-    // Abbrechen schließt den Dialog. Bestätigen kommt im nächsten Schritt.
+    // Abbrechen schließt den Dialog
     connect(ui->buttonAbbrechen, &QPushButton::clicked, this, &QDialog::reject);
+
+    // Bestätigen speichert die angepassten Datensätze
+    connect(ui->buttonBestaetigen, &QPushButton::clicked, this, &HuhnAnpassungDialog::updateSpeichern);
 }
 
 HuhnAnpassungDialog::~HuhnAnpassungDialog()
@@ -45,4 +53,47 @@ void HuhnAnpassungDialog::setzeDaten(const QMap<QString, QString> &daten)
 
     index = ui->comboVertraeglichkeit->findText(daten.value("sd_vertraeglichkeit"));
     ui->comboVertraeglichkeit->setCurrentIndex(index >= 0 ? index : 0);
+}
+
+void HuhnAnpassungDialog::updateSpeichern()
+{
+    // --- Pflichtfelder prüfen ---
+    if (ui->editRasse->text().trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Eingabe unvollständig",
+                             "Bitte eine Rasse eingeben. Das Feld darf nicht leer sein.");
+        ui->editRasse->setFocus();
+        return;
+    }
+
+    if (!ui->dateSchlupfdatum->date().isValid()
+        || ui->dateSchlupfdatum->date() == ui->dateSchlupfdatum->minimumDate()) {
+        QMessageBox::warning(this, "Eingabe unvollständig",
+                             "Bitte ein Schlupfdatum eingeben. Das Feld darf nicht leer sein.");
+        ui->dateSchlupfdatum->setFocus();
+        return;
+    }
+
+    QString sql = "UPDATE stammdaten SET "
+                  "sd_name = '" + ui->editName->text() + "', "
+                                           "sd_schlupfdatum = '" + ui->dateSchlupfdatum->date().toString("yyyy-MM-dd") + "', "
+                                                                          "sd_rasse = '" + ui->editRasse->text() + "', "
+                                            "sd_geschlecht = '" + ui->comboGeschlecht->currentText() + "', "
+                                                         "sd_stamm = '" + ui->editStamm->text() + "', "
+                                            "sd_federfarbe = '" + ui->editFederfarbe->text() + "', "
+                                                 "sd_kammfarbe = '" + ui->editKammfarbe->text() + "', "
+                                                "sd_gewicht = " + QString::number(ui->spinGewicht->value()) + ", "
+                                                                "sd_vertraeglichkeit = '" + ui->comboVertraeglichkeit->currentText() + "', "
+                                                               "sd_eierfarbe = '" + ui->editEierfarbe->text() + "', "
+                                                "sd_legeleistung = " + QString::number(ui->spinLegeleistung->value()) + ", "
+                                                                     "sd_eiergewicht = " + QString::number(ui->spinEiergewicht->value()) + " "
+                                                                    "WHERE sd_ringnr = '" + ui->editRingnr->text() + "'";
+
+    QSqlQuery query;
+    if (!query.exec(sql)) {
+        QMessageBox::critical(this, "Fehler",
+                              "Speichern fehlgeschlagen:\n" + query.lastError().text());
+        return;
+    }
+
+    accept();
 }

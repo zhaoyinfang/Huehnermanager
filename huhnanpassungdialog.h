@@ -20,6 +20,10 @@ public:
     // Zeigt die Werte eines Datensatzes an (Schlüssel = Spaltenname, z. B. "sd_name")
     void setzeDaten(const QMap<QString, QString> &daten);
 
+    // aktualisieren und speichen den Datensatz in die Datenbank
+private slots:
+    void updateSpeichern();
+
 private:
     Ui::HuhnAnpassungDialog *ui;
 };
