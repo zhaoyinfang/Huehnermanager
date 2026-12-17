@@ -2,11 +2,13 @@
 
 #include <QAbstractItemView>
 #include <QHeaderView>
+#include <QHBoxLayout>
 #include <QMessageBox>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QSqlRecord>
+#include <QPushButton>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QVBoxLayout>
@@ -17,6 +19,12 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
     setWindowTitle(tr("Stammdaten verwalten"));
     resize(900, 500);
 
+    auto *aktualisieren = new QPushButton(tr("Huhn aktualisieren"), this);
+    auto *hinzufuegen = new QPushButton(tr("Huhn hinzufügen"), this);
+    auto *loeschen = new QPushButton(tr("Huhn löschen"), this);
+    aktualisieren->setEnabled(false);
+    loeschen->setEnabled(false);
+
     auto *tabelle = new QTableWidget(this);
     tabelle->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tabelle->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -24,6 +32,11 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
     tabelle->horizontalHeader()->setStretchLastSection(true);
 
     auto *layout = new QVBoxLayout(this);
+    auto *buttonLayout = new QHBoxLayout;
+    buttonLayout->addWidget(aktualisieren);
+    buttonLayout->addWidget(hinzufuegen);
+    buttonLayout->addWidget(loeschen);
+    layout->addLayout(buttonLayout);
     layout->addWidget(tabelle);
 
     const QSqlDatabase db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
@@ -63,6 +76,20 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
             tabelle->setItem(zeile, spalte + 1, wert);
         }
     }
+
+    connect(tabelle, &QTableWidget::itemChanged, this,
+            [tabelle, aktualisieren, loeschen](QTableWidgetItem *item) {
+                if (item->column() != 0)
+                    return;
+
+                int checkedRows = 0;
+                for (int row = 0; row < tabelle->rowCount(); ++row) {
+                    if (tabelle->item(row, 0)->checkState() == Qt::Checked)
+                        ++checkedRows;
+                }
+                aktualisieren->setEnabled(checkedRows == 1);
+                loeschen->setEnabled(checkedRows > 0);
+            });
 
     tabelle->resizeColumnsToContents();
     tabelle->setColumnWidth(0, 60);
