@@ -63,6 +63,9 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
             ladeStammdaten();
     });
 
+    // Alle angehakten Hühner löschen
+    connect(m_loeschen, &QPushButton::clicked, this, &StammdatenWindow::loescheAngehakte);
+
     ladeStammdaten();
 }
 
@@ -118,4 +121,34 @@ void StammdatenWindow::ladeStammdaten()
 
     m_tabelle->resizeColumnsToContents();
     m_tabelle->setColumnWidth(0, 60);
+}
+
+void StammdatenWindow::loescheAngehakte()
+{
+    // Ringnummern der angehakten Zeilen sammeln (Spalte 1 = sd_ringnr)
+    QStringList ringnummern;
+    for (int row = 0; row < m_tabelle->rowCount(); ++row) {
+        if (m_tabelle->item(row, 0)->checkState() == Qt::Checked)
+            ringnummern << m_tabelle->item(row, 1)->text();
+    }
+
+    // Sicherheitsabfrage
+    if (QMessageBox::question(this, tr("Löschen"),
+                              tr("%1 Datensatz/Datensätze wirklich löschen?").arg(ringnummern.size()))
+        != QMessageBox::Yes)
+        return;
+
+    QSqlQuery abfrage(QSqlDatabase::database());
+    for (const QString &ring : ringnummern) {
+        // Befehl bei jedem Durchlauf als Text zusammenbauen
+        const QString sql = "DELETE FROM stammdaten WHERE sd_ringnr = '" + ring + "'";
+        if (!abfrage.exec(sql)) {
+            QMessageBox::warning(this, tr("Datenbankfehler"),
+                                 tr("Löschen fehlgeschlagen:\n%1")
+                                     .arg(abfrage.lastError().text()));
+            break;
+        }
+    }
+
+    ladeStammdaten(); // Tabelle neu laden
 }
