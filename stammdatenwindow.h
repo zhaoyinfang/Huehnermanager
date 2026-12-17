@@ -16,6 +16,7 @@ public:
 private:
     void ladeStammdaten();
     void loescheAngehakte();
+    void zeigeAnpassung();
     QTableWidget *m_tabelle = nullptr;
     QPushButton *m_aktualisieren = nullptr;
     QPushButton *m_loeschen = nullptr;

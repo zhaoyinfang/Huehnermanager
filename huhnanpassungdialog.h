@@ -2,6 +2,8 @@
 #define HUHNANPASSUNGDIALOG_H
 
 #include <QDialog>
+#include <QMap>
+#include <QString>
 
 namespace Ui {
 class HuhnAnpassungDialog;
@@ -14,6 +16,9 @@ class HuhnAnpassungDialog : public QDialog
 public:
     explicit HuhnAnpassungDialog(QWidget *parent = nullptr);
     ~HuhnAnpassungDialog();
+
+    // Zeigt die Werte eines Datensatzes an (Schlüssel = Spaltenname, z. B. "sd_name")
+    void setzeDaten(const QMap<QString, QString> &daten);
 
 private:
     Ui::HuhnAnpassungDialog *ui;

@@ -1,5 +1,6 @@
 #include "stammdatenwindow.h"
 #include "huhnhinzufuegendialog.h"
+#include "huhnanpassungdialog.h"
 
 #include <QAbstractItemView>
 #include <QHeaderView>
@@ -65,6 +66,9 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
 
     // Alle angehakten Hühner löschen
     connect(m_loeschen, &QPushButton::clicked, this, &StammdatenWindow::loescheAngehakte);
+
+    // Angehakten Datensatz im Anpassungsdialog anzeigen
+    connect(m_aktualisieren, &QPushButton::clicked, this, &StammdatenWindow::zeigeAnpassung);
 
     ladeStammdaten();
 }
@@ -151,4 +155,29 @@ void StammdatenWindow::loescheAngehakte()
     }
 
     ladeStammdaten(); // Tabelle neu laden
+}
+
+void StammdatenWindow::zeigeAnpassung()
+{
+    // Zeile suchen, die angehakt ist (der Button ist nur bei genau einer aktiv)
+    int zeile = -1;
+    for (int row = 0; row < m_tabelle->rowCount(); ++row) {
+        if (m_tabelle->item(row, 0)->checkState() == Qt::Checked) {
+            zeile = row;
+            break;
+        }
+    }
+    if (zeile < 0)
+        return;
+
+    // Alle Werte der Zeile mit dem Spaltennamen aus der Kopfzeile als Schlüssel ablegen
+    QMap<QString, QString> daten;
+    for (int spalte = 1; spalte < m_tabelle->columnCount(); ++spalte) {
+        const QString name = m_tabelle->horizontalHeaderItem(spalte)->text();
+        daten.insert(name, m_tabelle->item(zeile, spalte)->text());
+    }
+
+    HuhnAnpassungDialog dialog(this);
+    dialog.setzeDaten(daten);
+    dialog.exec();
 }
