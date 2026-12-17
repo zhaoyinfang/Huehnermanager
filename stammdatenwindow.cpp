@@ -1,4 +1,5 @@
 #include "stammdatenwindow.h"
+#include "huhnhinzufuegendialog.h"
 
 #include <QAbstractItemView>
 #include <QHeaderView>
@@ -90,6 +91,11 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
                 aktualisieren->setEnabled(checkedRows == 1);
                 loeschen->setEnabled(checkedRows > 0);
             });
+
+    connect(hinzufuegen, &QPushButton::clicked, this, [this]() {
+        HuhnHinzufuegenDialog dialog(this);
+        dialog.exec();
+    });
 
     tabelle->resizeColumnsToContents();
     tabelle->setColumnWidth(0, 60);

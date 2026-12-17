@@ -9,6 +9,7 @@ SOURCES += \
     bestandsliste.cpp \
     database.cpp \
     formsplash.cpp \
+    huhnhinzufuegendialog.cpp \
     legeerfassendialog.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -20,6 +21,7 @@ HEADERS += \
     dbconfig.h \
     formsplash.h \
     huhn.h \
+    huhnhinzufuegendialog.h \
     legedaten.h \
     legeerfassendialog.h \
     mainwindow.h \
