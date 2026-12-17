@@ -3,12 +3,21 @@
 
 #include <QDialog>
 
+class QTableWidget;
+class QPushButton;
+
 class StammdatenWindow : public QDialog
 {
     Q_OBJECT
 
 public:
     explicit StammdatenWindow(QWidget *parent = nullptr);
+
+private:
+    void ladeStammdaten();
+    QTableWidget *m_tabelle = nullptr;
+    QPushButton *m_aktualisieren = nullptr;
+    QPushButton *m_loeschen = nullptr;
 };
 
 #endif // STAMMDATENWINDOW_H

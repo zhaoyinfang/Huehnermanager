@@ -5,6 +5,7 @@
 #include <QHeaderView>
 #include <QHBoxLayout>
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -20,26 +21,53 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
     setWindowTitle(tr("Stammdaten verwalten"));
     resize(900, 500);
 
-    auto *aktualisieren = new QPushButton(tr("Huhn aktualisieren"), this);
+    m_aktualisieren = new QPushButton(tr("Huhn aktualisieren"), this);
     auto *hinzufuegen = new QPushButton(tr("Huhn hinzufügen"), this);
-    auto *loeschen = new QPushButton(tr("Huhn löschen"), this);
-    aktualisieren->setEnabled(false);
-    loeschen->setEnabled(false);
+    m_loeschen = new QPushButton(tr("Huhn löschen"), this);
+    m_aktualisieren->setEnabled(false);
+    m_loeschen->setEnabled(false);
 
-    auto *tabelle = new QTableWidget(this);
-    tabelle->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    tabelle->setSelectionBehavior(QAbstractItemView::SelectRows);
-    tabelle->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    tabelle->horizontalHeader()->setStretchLastSection(true);
+    m_tabelle = new QTableWidget(this);
+
+    m_tabelle->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_tabelle->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_tabelle->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    m_tabelle->horizontalHeader()->setStretchLastSection(true);
 
     auto *layout = new QVBoxLayout(this);
     auto *buttonLayout = new QHBoxLayout;
-    buttonLayout->addWidget(aktualisieren);
+    buttonLayout->addWidget(m_aktualisieren);
     buttonLayout->addWidget(hinzufuegen);
-    buttonLayout->addWidget(loeschen);
+    buttonLayout->addWidget(m_loeschen);
     layout->addLayout(buttonLayout);
-    layout->addWidget(tabelle);
+    layout->addWidget(m_tabelle);
 
+    // Auswahl-Häkchen: Buttons je nach Anzahl der markierten Zeilen aktivieren
+    connect(m_tabelle, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+        if (item->column() != 0)
+            return;
+
+        int checkedRows = 0;
+        for (int row = 0; row < m_tabelle->rowCount(); ++row) {
+            if (m_tabelle->item(row, 0)->checkState() == Qt::Checked)
+                ++checkedRows;
+        }
+        m_aktualisieren->setEnabled(checkedRows == 1);
+        m_loeschen->setEnabled(checkedRows > 0);
+    });
+
+    // Nach erfolgreichem Speichern die Tabelle neu laden
+    connect(hinzufuegen, &QPushButton::clicked, this, [this]() {
+        HuhnHinzufuegenDialog dialog(this);
+        if (dialog.exec() == QDialog::Accepted)
+            ladeStammdaten();
+    });
+
+    ladeStammdaten();
+}
+
+void StammdatenWindow::ladeStammdaten()
+{
     const QSqlDatabase db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
     if (!db.isValid() || !db.isOpen()) {
         QMessageBox::warning(this, tr("Datenbankfehler"),
@@ -55,48 +83,39 @@ StammdatenWindow::StammdatenWindow(QWidget *parent)
         return;
     }
 
+    // Signale sperren, damit itemChanged beim Befüllen nicht ständig feuert
+    const QSignalBlocker blocker(m_tabelle);
+
+    // Alte Zeilen entfernen, bevor neu befüllt wird
+    m_tabelle->setRowCount(0);
+
     const QSqlRecord datensatz = abfrage.record();
-    tabelle->setColumnCount(datensatz.count() + 1);
-    tabelle->setHorizontalHeaderItem(0, new QTableWidgetItem(tr("Auswahl")));
+    m_tabelle->setColumnCount(datensatz.count() + 1);
+    m_tabelle->setHorizontalHeaderItem(0, new QTableWidgetItem(tr("Auswahl")));
     for (int spalte = 0; spalte < datensatz.count(); ++spalte)
-        tabelle->setHorizontalHeaderItem(spalte + 1,
-                                         new QTableWidgetItem(datensatz.fieldName(spalte)));
+        m_tabelle->setHorizontalHeaderItem(spalte + 1,
+                                           new QTableWidgetItem(datensatz.fieldName(spalte)));
 
     while (abfrage.next()) {
-        const int zeile = tabelle->rowCount();
-        tabelle->insertRow(zeile);
+        const int zeile = m_tabelle->rowCount();
+        m_tabelle->insertRow(zeile);
 
         auto *auswahl = new QTableWidgetItem;
         auswahl->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
         auswahl->setCheckState(Qt::Unchecked);
-        tabelle->setItem(zeile, 0, auswahl);
+        m_tabelle->setItem(zeile, 0, auswahl);
 
         for (int spalte = 0; spalte < datensatz.count(); ++spalte) {
             auto *wert = new QTableWidgetItem(abfrage.value(spalte).toString());
             wert->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-            tabelle->setItem(zeile, spalte + 1, wert);
+            m_tabelle->setItem(zeile, spalte + 1, wert);
         }
     }
 
-    connect(tabelle, &QTableWidget::itemChanged, this,
-            [tabelle, aktualisieren, loeschen](QTableWidgetItem *item) {
-                if (item->column() != 0)
-                    return;
+    // Nach dem Neuladen ist nichts mehr markiert, also Buttons wieder sperren
+    m_aktualisieren->setEnabled(false);
+    m_loeschen->setEnabled(false);
 
-                int checkedRows = 0;
-                for (int row = 0; row < tabelle->rowCount(); ++row) {
-                    if (tabelle->item(row, 0)->checkState() == Qt::Checked)
-                        ++checkedRows;
-                }
-                aktualisieren->setEnabled(checkedRows == 1);
-                loeschen->setEnabled(checkedRows > 0);
-            });
-
-    connect(hinzufuegen, &QPushButton::clicked, this, [this]() {
-        HuhnHinzufuegenDialog dialog(this);
-        dialog.exec();
-    });
-
-    tabelle->resizeColumnsToContents();
-    tabelle->setColumnWidth(0, 60);
+    m_tabelle->resizeColumnsToContents();
+    m_tabelle->setColumnWidth(0, 60);
 }
