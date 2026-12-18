@@ -76,10 +76,24 @@ void MainWindow::erstelleMenues()
     connect(m_actLegeErfassen,        &QAction::triggered, this, &MainWindow::onLegeleistungErfassen);
     connect(m_actMessungAbschliessen, &QAction::triggered, this, &MainWindow::onLegemessungAbschliessen);
 
-    // --- Sprache (nur Darstellung, noch ohne Sprachwechsel) ---
+    // --- Sprachwechsel ---
     QMenu *menuSprache = menuBar()->addMenu(tr("Sprache"));
-    menuSprache->addAction(tr("Deutsch"));
-    menuSprache->addAction(tr("Englisch"));
+    QAction *actionDeutsch = menuSprache->addAction(tr("Deutsch"));
+    QAction *actionEnglisch = menuSprache->addAction(tr("Englisch"));
+
+    QMenu *menuHuehner = m_menuHuehner;
+    QMenu *menuLege = m_menuLege;
+
+    connect(actionDeutsch, &QAction::triggered, this, [=]() {
+        menuHuehner->setTitle(QStringLiteral("Hühnerverwaltung"));
+        menuLege->setTitle(QStringLiteral("Legeleistung"));
+        menuSprache->setTitle(QStringLiteral("Sprache"));
+    });
+    connect(actionEnglisch, &QAction::triggered, this, [=]() {
+        menuHuehner->setTitle(QStringLiteral("Chicken Management"));
+        menuLege->setTitle(QStringLiteral("Egg-Laying"));
+        menuSprache->setTitle(QStringLiteral("Language"));
+    });
 
     // --- Erweiterungen (e): sichtbar, aber nicht benutzbar ---
     addErweiterungsMenue(tr("Fütterung"));
