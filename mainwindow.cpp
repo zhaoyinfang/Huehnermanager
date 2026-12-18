@@ -76,6 +76,11 @@ void MainWindow::erstelleMenues()
     connect(m_actLegeErfassen,        &QAction::triggered, this, &MainWindow::onLegeleistungErfassen);
     connect(m_actMessungAbschliessen, &QAction::triggered, this, &MainWindow::onLegemessungAbschliessen);
 
+    // --- Sprache (nur Darstellung, noch ohne Sprachwechsel) ---
+    QMenu *menuSprache = menuBar()->addMenu(tr("Sprache"));
+    menuSprache->addAction(tr("Deutsch"));
+    menuSprache->addAction(tr("Englisch"));
+
     // --- Erweiterungen (e): sichtbar, aber nicht benutzbar ---
     addErweiterungsMenue(tr("Fütterung"));
     addErweiterungsMenue(tr("Zucht"));
